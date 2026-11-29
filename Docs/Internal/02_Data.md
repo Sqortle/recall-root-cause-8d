@@ -66,6 +66,32 @@ Doğrulama: 2026-11-29 (canlı API sorguları ve resmi dosyalar; alt agent rapor
    gerçek düzeltici faaliyet (remedy) içerdiği için isteğe bağlı ikinci arama havuzu; alan farkı
    (otomotiv vs. tıbbi cihaz) nedeniyle ayrı kaynak olarak işaretlenir. Karar: veri aşamasında.
 
+## 4.1 Gerçek Sayılar (01_data.ipynb, Colab, 2026-11-29)
+
+| Adım | Kayıt |
+|------|-------|
+| Ham | 59.705 |
+| Boş metin atıldı | 49 |
+| Eşlenmeyen / belirsiz etiket (excluded.csv) | 18.772 |
+| Tekilleştirme öncesi | 40.884 |
+| **Tekilleştirme sonrası (metin + etiket)** | **15.941** |
+
+- Tekilleştirme kayıtların %61'ini sildi: openFDA'da aynı olay / aynı metin çok sayıda ürün için tekrar
+  ediyor. Gerçek bağımsız örnek sayısı ~16 bin; sunumda veri temizliği bulgusu olarak anlatılır.
+- Sınıf dağılımı tekilleştirmeyle değişti: Packaging/Storage 4.587 → 956 (çok ürünlü geri çağırmalar),
+  Software oransal olarak büyüdü. En büyük / en küçük oran ~4,4.
+- Aynı metnin farklı etiketle geçtiği 21 durum var; bunlardan 9 metin splitler arasında kalıyor (ihmal edilebilir).
+- Metin uzunluğu (kelime): min 1, medyan 27, ort. 32,3, p95 67, max 330 → BiLSTM için max_len ~128 token yeterli.
+- Tüm split kontrolleri geçti (olay sızıntısı yok, 6 sınıf her splitte, oran sapması ≤ 3 puan).
+
+| Split | Manufacturing | Design | Supplier/Material | Packaging/Storage | Software | Labeling | Toplam |
+|-------|---------------|--------|-------------------|-------------------|----------|----------|--------|
+| train | 2.916 | 2.418 | 2.027 | 657 | 1.985 | 1.157 | 11.160 |
+| val | 641 | 496 | 422 | 160 | 398 | 281 | 2.398 |
+| test | 642 | 547 | 407 | 139 | 403 | 245 | 2.383 |
+
+Grafikler Drive'da: `MyDrive/recall-root-cause-8d/figures/` (raw_class_dist, class_dist, text_length, year_dist).
+
 ## 5. Riskler
 
 | Risk | Önlem |
