@@ -36,8 +36,8 @@ Sınıf bazlı val F1:
 
 ### 1.2 BiLSTM + Attention (2026-11-29)
 
-- Ayarlar: rastgele başlatılan embedding (200 boyut, sözlük 10.934), max_len 128, Adam lr 1e-3,
-  batch 128, en fazla 25 epoch, early stopping (patience 4, val macro-F1), sınıf ağırlıklı CE.
+- Ayarlar: rastgele başlatılan embedding (200 boyut, sözlük 10.934), max_len 128, AdamW lr 1e-3 (weight decay 1e-4),
+  batch 64, grad clip 1,0, en fazla 25 epoch, early stopping (patience 4, val macro-F1), sınıf ağırlıklı CE.
 - Grid (hidden × dropout → en iyi epoch, val macro-F1): 128×0,3 → 17, **0,5095**; 128×0,5 → 8, 0,4945;
   256×0,3 → 6, 0,5026; 256×0,5 → 10, 0,4905. Seçilen: hidden 128, dropout 0,3.
 - Baseline'ın 0,038 altında (0,5095 / 0,5475); her sınıfta geride, en büyük fark Software (−0,06) ve
