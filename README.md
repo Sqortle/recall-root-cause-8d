@@ -19,6 +19,7 @@ All training runs on Colab. Data, splits and model weights are stored in Google 
 | 2. TF-IDF + logistic regression baseline | [`notebooks/02_baseline.ipynb`](https://colab.research.google.com/github/Sqortle/recall-root-cause-8d/blob/main/notebooks/02_baseline.ipynb) |
 | 3. BiLSTM + attention | [`notebooks/03_bilstm_attention.ipynb`](https://colab.research.google.com/github/Sqortle/recall-root-cause-8d/blob/main/notebooks/03_bilstm_attention.ipynb) |
 | 4. BERT fine-tune (bert-base-uncased) | [`notebooks/04_bert.ipynb`](https://colab.research.google.com/github/Sqortle/recall-root-cause-8d/blob/main/notebooks/04_bert.ipynb) |
+| 5. Test evaluation, error analysis, confidence threshold | [`notebooks/05_evaluation.ipynb`](https://colab.research.google.com/github/Sqortle/recall-root-cause-8d/blob/main/notebooks/05_evaluation.ipynb) |
 
 Random seed: 42.
 
