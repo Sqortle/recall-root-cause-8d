@@ -1,0 +1,14 @@
+.DS_Store
+.env
+__pycache__/
+.ipynb_checkpoints/
+.venv/
+data/
+*.pt
+*.pth
+*.ckpt
+
+# Kişisel / ders dosyaları (public repoya girmez)
+MASTER_INSTRUCTIONS.md
+CLAUDE.md
+Docs/Sources/
