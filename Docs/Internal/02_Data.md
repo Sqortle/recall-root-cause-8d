@@ -44,10 +44,25 @@ Doğrulama: 2026-11-29 (canlı API sorguları ve resmi dosyalar; alt agent rapor
 
 1. **Sınıflandırma (D2 → D4): yalnızca openFDA.** Hazır kök neden etiketi olan tek kaynak, açık lisanslı,
    Colab için uygun boyutta, kısa metinli (BiLSTM+Attention için uygun).
-2. **Etiket hazırlığı:** belirsiz ve idari sınıflar çıkarılır; benzer aileler ~8-10 üst kategoriye
-   birleştirilir (eşleme tablosu veri aşamasında onaylanacak). Literatürde RecallRisk-BERT 9 kategoriye
-   birleştirmiş (bkz. 03_Literature.md).
-3. **Benzerlik araması (D5/D7):** openFDA içinde benzer vakalar ve kök nedenleri gösterilir. NHTSA,
+2. **Etiket hazırlığı (onaylandı 2026-11-29, kod: `src/labels.py`):** 43 sınıf 6 üst kategoriye
+   birleştirilir, belirsiz/idari sınıflar çıkarılır. Literatürde RecallRisk-BERT 9 kategori kullanmış
+   (bkz. 03_Literature.md). Sayılar kayıt bazlı, tekilleştirme öncesi:
+
+   | Üst kategori | Birleşen FDA sınıfları | Kayıt |
+   |--------------|------------------------|-------|
+   | Manufacturing Process | Process control, Process design, Process change control, Employee error, Equipment maintenance, Environmental control, Manufacturing material removal, Reprocessing Controls, Finished device change control | 11.141 |
+   | Design | Device Design, Component design/selection | 9.289 |
+   | Supplier/Material | Nonconforming Material/Component, Material/Component Contamination, Component change control, Mixed-up of materials/components, Vendor change control, Release of Material/Component prior to receiving test results, Counterfeit | 8.045 |
+   | Packaging/Storage | Packaging, Packaging process control, Package design/selection, Packaging change control, Storage | 4.587 |
+   | Software | 6 yazılım sınıfı | 4.329 |
+   | Labeling | Error in labeling, Labeling design, Labeling Change Control, Labeling mix-ups, Labeling False and Misleading, Incorrect or no expiration date | 3.526 |
+   | *(çıkarılır)* | Other, Under Investigation by firm, Unknown/Undetermined by firm, Pending, No Marketing Application, PMA, Radiation Control for Health and Safety Act, Use error | 18.775 |
+
+   Kalan: 40.917 kayıt; en büyük / en küçük sınıf oranı ~3,2.
+3. **Belirsizlik:** Model "Other" görmediği için her metne 6 sınıftan birini atar. Demoda en yüksek
+   olasılık τ eşiğinin altındaysa "Belirsiz, insan incelemesi" gösterilir; τ doğrulama setinde seçilir.
+   Ek analiz: çıkarılan "Other" kayıtlarının modelce hangi sınıflara dağıtıldığı (hata analizi).
+4. **Benzerlik araması (D5/D7):** openFDA içinde benzer vakalar ve kök nedenleri gösterilir. NHTSA,
    gerçek düzeltici faaliyet (remedy) içerdiği için isteğe bağlı ikinci arama havuzu; alan farkı
    (otomotiv vs. tıbbi cihaz) nedeniyle ayrı kaynak olarak işaretlenir. Karar: veri aşamasında.
 
@@ -55,7 +70,7 @@ Doğrulama: 2026-11-29 (canlı API sorguları ve resmi dosyalar; alt agent rapor
 
 | Risk | Önlem |
 |------|-------|
-| Aynı olayın kayıtları train ve test'e dağılır (sızıntı) | `res_event_number` ile gruplu bölme |
+| Aynı olayın kayıtları veya aynı metin train ve test'e dağılır (sızıntı) | Metin+etiketle tekilleştirme, `res_event_number` ile gruplu bölme (`01_data.ipynb`) |
 | Belirsiz etiketler (%28) ve etiket gürültüsü (firma beyanı) | Çıkarma; hata analizinde ayrıca inceleme |
 | Güçlü dengesizlik, 4 kayıtlı sınıflar | Sınıf birleştirme, sınıf ağırlığı, macro-F1 |
 | Metinde etiket kelimesi geçmesi ("due to a software bug") | Hata analizinde anahtar kelime etkisini ölçme; attention görselleştirmesi |
