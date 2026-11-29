@@ -59,15 +59,89 @@ Sınıf bazlı val F1:
   veriden kaynaklanıyor (hipotez): etiket gürültüsü ve Manufacturing ↔ Supplier/Material gibi metinde benzer anlatılan
   sınıflar. §3 hata analizinde ölçülecek.
 
-## 2. Test Karşılaştırması
+## 2. Test Karşılaştırması (05_evaluation, 2026-11-29)
 
-(05_evaluation sonrası doldurulacak: üç modelin test accuracy / macro-F1 / weighted-F1, confusion matrix'ler.)
+| Model | Test accuracy | Test macro-F1 | Test weighted-F1 | Val macro-F1 (kıyas) |
+|-------|---------------|---------------|------------------|----------------------|
+| TF-IDF + LR | 0,5304 | 0,5392 | 0,5192 | 0,5475 |
+| BiLSTM + Attention | 0,4906 | 0,4904 | 0,4842 | 0,5095 |
+| BERT | 0,5325 | **0,5403** | 0,5076 | 0,5433 |
 
-## 3. Hata Analizi
+Sınıf bazlı test F1:
 
-(05_evaluation sonrası doldurulacak.)
+| Sınıf | TF-IDF + LR | BiLSTM + Att. | BERT |
+|-------|-------------|---------------|------|
+| Manufacturing Process | 0,404 | 0,402 | 0,294 |
+| Design | 0,522 | 0,475 | 0,542 |
+| Supplier/Material | 0,404 | 0,384 | 0,414 |
+| Packaging/Storage | 0,569 | 0,454 | 0,577 |
+| Software | 0,767 | 0,733 | 0,815 |
+| Labeling | 0,568 | 0,494 | 0,599 |
 
-- Karışan sınıf çiftleri (confusion matrix)
-- Etiket kelimesi sızıntısı: metinde sınıf adı geçen / geçmeyen örneklerde başarı farkı
-- Çıkarılan "Other" kayıtlarının modelce sınıflara dağılımı
-- Güven eşiği τ: val'de kapsama-doğruluk eğrisi ve seçilen değer
+Eşleştirilmiş bootstrap (1.000 tekrar), test macro-F1 farkı ve %95 güven aralığı:
+
+| Karşılaştırma | Fark | %95 GA | Sonuç |
+|---------------|------|--------|-------|
+| BERT − TF-IDF + LR | +0,001 | [−0,017, +0,019] | Anlamlı değil |
+| BERT − BiLSTM | +0,050 | [+0,029, +0,073] | Anlamlı |
+| TF-IDF + LR − BiLSTM | +0,049 | [+0,028, +0,070] | Anlamlı |
+
+- Val → test düşüşü küçük (0,003–0,019), sıralama aynı: model seçimi val'e aşırı uymamış.
+- BERT ve TF-IDF istatistiksel olarak eşit; ikisi de BiLSTM'den anlamlı biçimde iyi.
+- BERT Manufacturing Process'te en kötü (0,29), diğer beş sınıfta en iyi.
+
+## 3. Hata Analizi (05_evaluation, 2026-11-29)
+
+### 3.1 Karışan sınıflar
+En çok karışan çiftler (gerçek → tahmin, satır oranı): TF-IDF: Supplier → Manufacturing 0,24, Supplier → Design 0,22,
+Manufacturing → Design 0,20. BERT: Supplier → Design 0,30, Manufacturing → Supplier 0,27, Manufacturing → Design 0,24.
+Hataların çoğu **Manufacturing / Supplier-Material / Design üçgeninde**: geri çağırma metni çoğunlukla belirtiyi
+anlatıyor ("cihaz çatlıyor"), çatlağın tasarımdan mı, malzemeden mi, süreçten mi geldiği metinde yok.
+
+### 3.2 Etiket kelimesi sızıntısı (test accuracy)
+
+| Grup | Test payı | TF-IDF + LR | BiLSTM + Att. | BERT |
+|------|-----------|-------------|---------------|------|
+| Metinde kendi sınıfının kelimesi var | %19 (461) | 0,863 | 0,781 | 0,850 |
+| Yalnızca başka sınıfın kelimesi var | %14 (343) | 0,280 | 0,265 | 0,297 |
+| Sınıf kelimesi yok | %66 (1.579) | 0,488 | 0,455 | 0,491 |
+
+- Sınıf adı geçen metinlerde üç model de çok başarılı, başka sınıfın adı geçince (ör. "label" kelimesi geçen ama
+  kök nedeni Manufacturing olan) çoğunlukla yanılıyor: modeller anahtar kelimeye güçlü biçimde dayanıyor. BERT de.
+- Kelime olmayan çoğunlukta (%66) accuracy ≈0,49: 6 sınıfta şans düzeyinin (≈0,17) çok üstü, yani modeller
+  anahtar kelime dışında da öğreniyor ama skorun bir kısmı sızıntıdan geliyor.
+
+### 3.3 Güven eşiği τ
+Kural: val'de kabul edilen tahminlerde accuracy ≥ 0,70 olan en küçük τ.
+
+| Model | τ | Val kapsama | Test kapsama | Test accuracy (kabul edilen) |
+|-------|---|-------------|--------------|------------------------------|
+| TF-IDF + LR | 0,60 | %28,8 | %28,0 | 0,690 |
+| BiLSTM + Att. | yok (hedefe hiçbir τ'da ulaşmadı) | | | |
+| BERT | 0,79 | %36,3 | %37,3 | 0,681 |
+
+- Aynı doğruluk hedefinde BERT daha fazla örneğe karar verebiliyor (%37 / %28): demo için en uygun model.
+- Test'te kabul edilenlerin doğruluğu 0,68–0,69, hedefin hemen altında; val ve test tutarlı.
+
+### 3.4 Çıkarılan "Other" kayıtları (8.915 metin)
+
+| Tahmin edilen sınıf | TF-IDF + LR | BiLSTM + Att. | BERT |
+|---------------------|-------------|---------------|------|
+| Manufacturing Process | 0,220 | 0,264 | 0,148 |
+| Design | 0,239 | 0,213 | 0,269 |
+| Supplier/Material | 0,211 | 0,221 | 0,245 |
+| Packaging/Storage | 0,138 | 0,119 | 0,142 |
+| Software | 0,100 | 0,103 | 0,090 |
+| Labeling | 0,093 | 0,079 | 0,106 |
+
+- τ altında kalan ("Belirsiz") oran: BERT'te Other metinlerinde %71, normal test metinlerinde %63; TF-IDF'te %74 / %72.
+  τ, Other metinlerini normal metinlerden **ayırt etmiyor**: Other metinleri dil olarak diğerlerine benziyor.
+- Dağılım üçgendeki sınıflara yığılıyor: "Other" etiketli kayıtların önemli bir kısmı büyük olasılıkla gerçek bir
+  süreç/malzeme/tasarım nedenini taşıyor ama firma "Other" seçmiş. Bu, ≈0,54 tavanının veri kaynaklı olduğu
+  hipotezini (§1.3) destekliyor: etiket firma beyanı ve gürültülü.
+
+### 3.5 Sunum için ana mesajlar
+1. Üç mimari karşılaştırıldı; ön eğitimli BERT ≈ TF-IDF > BiLSTM (fark bootstrap'la doğrulandı).
+2. Zorluk veride: metin belirtiyi anlatıyor, kök nedeni değil; etiketler firma beyanı.
+3. Modeller sınıf adı geçince çok başarılı (≈0,85), geçmeyince ≈0,49: anahtar kelime bağımlılığı ölçüldü.
+4. Demo, emin olmadığında (BERT τ = 0,79) "Belirsiz" der; kabul edilen tahminlerde doğruluk ≈0,68.
