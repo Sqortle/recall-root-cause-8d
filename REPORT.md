@@ -231,7 +231,21 @@ Colab'da çalışan Gradio arayüzü (`notebooks/06_demo.ipynb`):
 3. Eğitim setinde TF-IDF kosinüs benzerliğiyle en benzer 5 geçmiş vaka listelenir: metin, kök neden
    kategorisi ve firmanın yaptığı geri çağırma eylemi (≈ D5/D7).
 
-<!-- Demo ekran görüntüsü eklenecek -->
+Sunumda gösterilen üç örnek (val setinden seçildi):
+
+| Örnek | Metin (özet) | Tahmin | Yorum |
+|---|---|---|---|
+| a. Emin ve doğru | MultiQuant MD yazılımı, belirli koşullarda yanlış nicel sonuç gösteriyor | Software, %97 | Sınıf metinde net |
+| b. Belirsiz | Kateter ile kılavuz kılıf arasında olası etkileşim, kateter kendiliğinden ilerliyor | Design, %72 | 0,79 altında: insan incelemesi önerilir |
+| c. Anahtar kelime tuzağı | AED kapasitörü yavaş şarj oluyor, yazılım bunu arıza olarak yorumluyor | Software, %90 | Gerçek etiket Software değil: "software" kelimesi modeli yanıltıyor |
+
+Üçüncü örnek, §6'daki anahtar kelime bağımlılığının canlı bir örneği: model eşiğin üstünde güvenle yanılabiliyor.
+
+![Demo: emin ve doğru tahmin](reports/figures/demo_a_confident.png)
+
+![Demo: Belirsiz sonuç](reports/figures/demo_b_uncertain.png)
+
+![Demo: anahtar kelime tuzağı](reports/figures/demo_c_keyword_trap.png)
 
 ## 8. Sınırlar ve Gelecek Çalışma
 
