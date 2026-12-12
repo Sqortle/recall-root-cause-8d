@@ -20,6 +20,7 @@ All training runs on Colab. Data, splits and model weights are stored in Google 
 | 3. BiLSTM + attention | [`notebooks/03_bilstm_attention.ipynb`](https://colab.research.google.com/github/Sqortle/recall-root-cause-8d/blob/main/notebooks/03_bilstm_attention.ipynb) |
 | 4. BERT fine-tune (bert-base-uncased) | [`notebooks/04_bert.ipynb`](https://colab.research.google.com/github/Sqortle/recall-root-cause-8d/blob/main/notebooks/04_bert.ipynb) |
 | 5. Test evaluation, error analysis, confidence threshold | [`notebooks/05_evaluation.ipynb`](https://colab.research.google.com/github/Sqortle/recall-root-cause-8d/blob/main/notebooks/05_evaluation.ipynb) |
+| 6. Demo: root-cause prediction + similar past cases (Gradio) | [`notebooks/06_demo.ipynb`](https://colab.research.google.com/github/Sqortle/recall-root-cause-8d/blob/main/notebooks/06_demo.ipynb) |
 
 Random seed: 42.
 
@@ -31,4 +32,4 @@ python3 tests/test_labels.py
 
 ## Documentation
 
-Project notes (Turkish): `Docs/Internal/00_Master.md`
+Technical report (Turkish): [`REPORT.md`](REPORT.md) · Project notes (Turkish): `Docs/Internal/00_Master.md`
