@@ -32,4 +32,4 @@ python3 tests/test_labels.py
 
 ## Documentation
 
-Technical report (Turkish): [`REPORT.md`](REPORT.md) · Project notes (Turkish): `Docs/Internal/00_Master.md`
+Technical report (Turkish): [`REPORT.md`](REPORT.md)

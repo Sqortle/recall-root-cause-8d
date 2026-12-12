@@ -1,5 +1,5 @@
 # openFDA root_cause_description (43 sınıf) → 6 üst kategori. None = eğitimden çıkarılır.
-# Eşleme Docs/Internal/02_Data.md §4'te onaylandı (2026-11-29).
+# Eşleme ve gerekçesi: REPORT.md §2
 
 MANUFACTURING = "Manufacturing Process"
 DESIGN = "Design"
